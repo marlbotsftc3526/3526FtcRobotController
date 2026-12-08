@@ -4,10 +4,13 @@ import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.gam
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
 import static java.lang.Thread.sleep;
 
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 
 public class Shooter{
@@ -17,12 +20,15 @@ public class Shooter{
     public DcMotorEx rightShooter = null;
     public DcMotorEx leftShooter = null;
 
-    public double revolutions_per_minute = 1150;
+    public double revolutions_per_minute = 1200; //1100
     static final double TICKS_PER_REVOLUTION = 103.8;
     double ticks_per_second;
 
+    public double revolutions_per_minuteAUTO = 1300;
+
     public enum ShooterMode {
         AUTO,
+        FORAUTO,
         FIXED,
         OFF,
     }
@@ -51,18 +57,26 @@ public class Shooter{
             ticks_per_second = revolutions_per_minute / 60 * TICKS_PER_REVOLUTION;
             rightShooter.setVelocity(-ticks_per_second);
             leftShooter.setVelocity(-ticks_per_second);
-        }else if(shooterMode == shooterMode.OFF){
+        }else if(shooterMode == shooterMode.FORAUTO){
+            ticks_per_second = revolutions_per_minuteAUTO/60 * TICKS_PER_REVOLUTION;
+            rightShooter.setVelocity(-ticks_per_second);
+            leftShooter.setVelocity(-ticks_per_second);
+        }
+        else if(shooterMode == shooterMode.OFF){
             rightShooter.setVelocity(0);
             leftShooter.setVelocity(0);
         }
         double leftMeasuredRPM = leftShooter.getVelocity() / TICKS_PER_REVOLUTION * 60;
         double rightMeasuredRPM = rightShooter.getVelocity() / TICKS_PER_REVOLUTION * 60;
-
+        FtcDashboard dashboard = FtcDashboard.getInstance();
+        Telemetry dashboardTelemetry = dashboard.getTelemetry();
+        dashboardTelemetry.addData("Set RPM", revolutions_per_minute);
+        dashboardTelemetry.addData("left RPM", -leftMeasuredRPM);
+        dashboardTelemetry.addData("right RPM", -rightMeasuredRPM);
         myOpMode.telemetry.addData("Set RPM", revolutions_per_minute);
         myOpMode.telemetry.addData("leftMeasured RPM", leftMeasuredRPM);
         myOpMode.telemetry.addData("rightMeasured RPM", rightMeasuredRPM);
-
-
+        dashboardTelemetry.update();
     }
 
 

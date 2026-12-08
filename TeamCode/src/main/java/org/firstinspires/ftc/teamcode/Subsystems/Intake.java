@@ -4,7 +4,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.DigitalChannel;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -17,17 +16,9 @@ public class Intake {
 
     public DcMotor intake = null;
     public Servo flower = null;
-    private DigitalChannel distOne;
-    private DigitalChannel distTwo;
 
-    boolean distonelaststate = false;
-    boolean disttwolaststate = false;
-
-    public boolean detectedOne;
-    public boolean detectedTwo;
-
-    public static double FLOWERUP = 0.07;
-    public static double FLOWERDOWN = 0.54;
+    public static double FLOWERUP = 0.0;
+    public static double FLOWERDOWN = 0.67; //0.46
     public double flowerServoPosition = FLOWERUP;
 
     //TODO Adjust based on desired states
@@ -52,18 +43,6 @@ public class Intake {
     }
 
     public void init() {
-
-        // Get the digital sensor from the hardware map
-        distOne = myOpMode.hardwareMap.get(DigitalChannel.class, "distOne");
-
-        // Set the channel as an input
-        distOne.setMode(DigitalChannel.Mode.INPUT);
-
-        // Get the digital sensor from the hardware map
-        distTwo = myOpMode.hardwareMap.get(DigitalChannel.class, "distTwo");
-
-        // Set the channel as an input
-        distTwo.setMode(DigitalChannel.Mode.INPUT);
 
         intake = myOpMode.hardwareMap.get(DcMotor.class, "intake");
         intake.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -90,9 +69,6 @@ public class Intake {
         } else if (intakeMode == IntakeMode.OFF) {
             intake.setPower(0);
         }
-        // Read the sensor state (true = HIGH, false = LOW)
-        detectedOne = distOne.getState();
-        detectedTwo = distTwo.getState();
 
         flower.setPosition(flowerServoPosition);
     }

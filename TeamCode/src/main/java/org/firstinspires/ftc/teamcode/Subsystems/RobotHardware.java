@@ -43,49 +43,35 @@ public class RobotHardware {
 
     public void teleOp() {
         update();
-        //Drivetrain driving
-        /*
-        double drive = -myOpMode.gamepad1.left_stick_y;
-        double turn = myOpMode.gamepad1.right_stick_x;
-        double strafe = -myOpMode.gamepad1.left_stick_x;
-
-        double leftFrontPower = (drive + turn - strafe);
-        double rightFrontPower = (drive - turn + strafe);
-        double leftBackPower = (drive + turn + strafe);
-        double rightBackPower = (drive - turn - strafe);
-
-        drivetrain.leftFrontDrive.setPower(leftFrontPower);
-        drivetrain.rightFrontDrive.setPower(rightFrontPower);
-        drivetrain.leftBackDrive.setPower(leftBackPower);
-        drivetrain.rightBackDrive.setPower(rightBackPower);
-         */
 
         //Intake controls
-        if(myOpMode.gamepad1.right_trigger > 0.1){
+        if(myOpMode.gamepad1.right_bumper || myOpMode.gamepad2.right_bumper){
             intake.intakeMode = Intake.IntakeMode.OUT;
             transfer.transferMode = Transfer.TransferMode.DOWN;
-        }else if(myOpMode.gamepad1.left_trigger > 0.1) {
+        }else if(myOpMode.gamepad1.left_bumper || myOpMode.gamepad2.left_bumper) {
             intake.intakeMode = Intake.IntakeMode.IN;
             transfer.transferMode = Transfer.TransferMode.UP;
         }else{
             intake.intakeMode = Intake.IntakeMode.OFF;
-            transfer.transferMode = Transfer.TransferMode.OFF;
-        }
-
-        //Flower controls
-        if(myOpMode.gamepad1.a){
-            intake.flowerServoPosition = Intake.FLOWERDOWN;
-        }
-        else if(myOpMode.gamepad1.b){
-            intake.flowerServoPosition = Intake.FLOWERUP;
+            transfer.transferMode = Transfer.TransferMode.SLOW;
         }
 
         //Gate controls
-        if(myOpMode.gamepad1.right_bumper){
+        if(myOpMode.gamepad1.right_trigger > 0.1 || myOpMode.gamepad2.right_trigger > 0.1){
             transfer.gatePosition = Transfer.GATEOPEN;
+            transfer.transferMode = Transfer.TransferMode.UP;
+            intake.intakeMode = Intake.IntakeMode.IN;
         }
         else{
             transfer.gatePosition = Transfer.GATECLOSE;
+        }
+
+        //Flower controls
+        if(myOpMode.gamepad1.a || myOpMode.gamepad2.a){
+            intake.flowerServoPosition = Intake.FLOWERDOWN;
+        }
+        else if(myOpMode.gamepad1.b || myOpMode.gamepad2.b){
+            intake.flowerServoPosition = Intake.FLOWERUP;
         }
 
         //Shooter controls
@@ -103,13 +89,23 @@ public class RobotHardware {
         }
 
         //Turret controls
-        if(myOpMode.gamepad1.dpad_left){
-            turret.turretMode = Turret.TurretMode.COUNTERCLOCKWISE;
-        }else if (myOpMode.gamepad1.dpad_right){
-            turret.turretMode = Turret.TurretMode.CLOCKWISE;
-        }else{
-            turret.turretMode = Turret.TurretMode.FIXED;
+        if(myOpMode.gamepad1.dpad_up){
+            turret.turretMode = Turret.TurretMode.MANUAL;
+        }else if(myOpMode.gamepad1.dpad_down){
+            turret.turretMode = Turret.TurretMode.AUTO;
         }
+        /*
+            if (myOpMode.gamepad1.dpad_left) {
+                turret.turretMode = Turret.TurretMode.COUNTERCLOCKWISE;
+            } else if (myOpMode.gamepad1.dpad_right) {
+                turret.turretMode = Turret.TurretMode.CLOCKWISE;
+            } else {
+                turret.turretMode = Turret.TurretMode.FIXED;
+            }
+         */
+
+
+
     }
 
     public void update(){

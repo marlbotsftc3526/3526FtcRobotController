@@ -18,7 +18,9 @@ public class Turret {
     Controller turretController;
 
     public double MIN_TURRET_SPEED = 0.06;
-    public static double turretKP = 0.015;
+    public double turretTargetAngle = 0;
+    public double turretError = 0;
+    public static double turretKP = 0.01;
     public double turretKI = 0;
     public double turretKD = 0;
 
@@ -74,6 +76,9 @@ public class Turret {
         double servoPosition = encoder_raw_value + (turn_count * ENCODER_MAX) - ENCODER_OFFSET;
         double servoAngle = 360/ENCODER_MAX * servoPosition;
         double turretAngle = servoAngle * GEAR_RATIO;
+        turretError = turretTargetAngle - turretAngle;
+
+        myOpMode.telemetry.addData("turret error", turretError);
         myOpMode.telemetry.addData("turret encoder", turretEncoder.getVoltage());
         myOpMode.telemetry.addData("turn count", turn_count);
         myOpMode.telemetry.addData("servo position", servoPosition);
@@ -84,8 +89,11 @@ public class Turret {
 
         if(turretMode == TurretMode.MANUAL){
             turretRight.setPower(-myOpMode.gamepad2.right_stick_x);
+            turretLeft.setPower(-myOpMode.gamepad2.right_stick_x);
         }else if (turretMode == TurretMode.AUTO){
-
+            double turretPower = turretController.calculate(turretTargetAngle, turretError);
+            turretLeft.setPower(turretPower);
+            turretRight.setPower(turretPower);
         }else if (turretMode == TurretMode.FIXED){
             turretLeft.setPower(0);
             turretRight.setPower(0);

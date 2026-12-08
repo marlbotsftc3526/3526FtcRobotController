@@ -38,8 +38,10 @@ public class Meet0AutoRed extends LinearOpMode {
     private final Pose start = poseFactory.of(56, 8, 90);
 
     private final Pose shootPreloads = poseFactory.of(56.1958, 19.3529, 90);
-    private final Pose park = poseFactory.of(7.5236, 108.2357, 90);
+    private final Pose park = poseFactory.of(12.03, 110.19, 90);
     private final Pose parkControl1 = poseFactory.of(14.5355, 51.3644, 0);
+
+
 
     Shooter shootshoot;
     Paths paths;

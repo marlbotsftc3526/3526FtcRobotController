@@ -1,19 +1,27 @@
 package org.firstinspires.ftc.teamcode.OpModes;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.Subsystems.RobotHardware;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-import java.util.List;
 
+
+
+import java.util.List;
+@Config
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name="Meet0Teleop", group="Linear OpMode")
     public class Meet0Teleop extends LinearOpMode{
         RobotHardware robot;
@@ -29,7 +37,6 @@ import java.util.List;
 
         @Override
         public void runOpMode() {
-            //calling constructor
             robot = new RobotHardware(this);
             follower = Constants.create(hardwareMap);
             loopTimer = new ElapsedTime();
@@ -58,13 +65,30 @@ import java.util.List;
 
             // run until the end of the match (driver presses STOP)
             while (opModeIsActive()) {
+
                 telemetry.addData("loop time", loopTimer.milliseconds());
                 loopTimer.reset();
 
-                targetAngle = Math.atan((targetY - follower.pose().y()) / (targetX - follower.pose().x()));
-                turretTargetAngle = follower.pose().heading() - targetAngle;
+                double targetAngle = Math.atan2(targetY - follower.pose().y(), targetX - follower.pose().x());
+                double turretTargetAngleRad = targetAngle - follower.pose().heading();
+                turretTargetAngleRad = org.firstinspires.ftc.robotcore.external.navigation.AngleUnit.normalizeRadians(turretTargetAngleRad);
+                double turretTargetAngleDegrees = Math.toDegrees(turretTargetAngleRad);
+
+                if(turretTargetAngleDegrees < -180){
+                    turretTargetAngleDegrees +=360;
+                }else if(turretTargetAngleDegrees > 180){
+                    turretTargetAngleDegrees -= 360;
+                }
+                robot.turret.turretTargetAngle = turretTargetAngleDegrees;
+
+                if(follower.pose().y() > 72){
+                    targetY = 90;
+                }else{
+                    targetY = 54;
+                }
+
                 telemetry.addData("target angle", Math.toDegrees(targetAngle));
-                telemetry.addData("turret target angle", Math.toDegrees(turretTargetAngle));
+                telemetry.addData("turret target angle", Math.toDegrees(turretTargetAngleRad));
                 telemetry.addData("pose", follower.pose());
 
                 DrivePowers powers;
@@ -89,16 +113,17 @@ import java.util.List;
                     follower.update();
                 }
 
-                if(gamepad2.b){
+                if(gamepad2.x){
                     Pose reset = new Pose(0,0,0);
                     follower.setPose(reset);
                 }
-
+/*
                 if(gamepad1.dpad_up){
                     BLUE = false;
                 }else if(gamepad1.dpad_down){
                     BLUE = true;
                 }
+                */
                 follower.manual(powers);
                 follower.update();
                 robot.teleOp();
